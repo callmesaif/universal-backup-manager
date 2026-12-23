@@ -17,11 +17,15 @@ const app = Fastify({
 await app.register(helmet, { contentSecurityPolicy: false });
 await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
 
-app.setErrorHandler((error, request, reply) => {
+app.setErrorHandler((error: unknown, request, reply) => {
   request.log.error({ err: error }, "Request failed");
   if (reply.sent) return;
-  reply.code(error.statusCode && error.statusCode < 500 ? error.statusCode : 500)
-    .send({ error: "request_failed", message: error.statusCode && error.statusCode < 500 ? error.message : "An unexpected error occurred." });
+  const statusCode = typeof error === "object" && error !== null && "statusCode" in error
+    && typeof error.statusCode === "number" ? error.statusCode : 500;
+  const safeStatus = statusCode >= 400 && statusCode < 500 ? statusCode : 500;
+  const message = safeStatus < 500 && error instanceof Error
+    ? error.message : "An unexpected error occurred.";
+  reply.code(safeStatus).send({ error: "request_failed", message });
 });
 
 await registerRoutes(app, {
