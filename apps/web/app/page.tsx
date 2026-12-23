@@ -48,7 +48,7 @@ export default function Home() {
   function addSite(event: React.FormEvent) {
     event.preventDefault();
     if (!siteName.trim() || !siteUrl.trim()) return;
-    const cleanUrl = siteUrl.replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    const cleanUrl = siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
     setSites(current => [...current, { id: Date.now(), name: siteName.trim(), url: cleanUrl, method: method === "plugin" ? "WordPress Plugin" : "SFTP", status: "Pending setup", lastBackup: "—" }]);
     setSiteName(""); setSiteUrl(""); setModal(null);
     notify("Website added to your local dashboard list. Connection verification is not implemented yet.");
